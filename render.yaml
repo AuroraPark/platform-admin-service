@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: platform-admin-service
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm install && npm run prisma:generate && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: JWT_SECRET
+        sync: false
+      - key: FEATURE_FLAG_API_URL
+        sync: false
+      - key: FEATURE_FLAG_API_KEY
+        sync: false
+      - key: FEATURE_FLAG_ADMIN_EMAIL
+        sync: false
+      - key: FEATURE_FLAG_ADMIN_PASSWORD
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: platform-admin-postgres
+          property: connectionString
+
+databases:
+  - name: platform-admin-postgres
+    plan: free
+    databaseName: platform_admin
+    user: platform_admin_user

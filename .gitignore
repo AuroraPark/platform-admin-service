@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# build outputs
+dist/
+*.tsbuildinfo
+
+# environment
+.env
+.env.*
+!.env.example
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# tooling
+.vercel/
+.vscode/
+.idea/
+
+# os
+.DS_Store

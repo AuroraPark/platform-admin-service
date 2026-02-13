@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PLATFORM_ADMIN
+  INSTITUTE_ADMIN
+}
+
+enum StudentTrack {
+  STEM
+  LANGUAGE
+  ARTS
+  SPORTS
+}
+
+enum MonitoringStatus {
+  FOCUSED
+  DISTRACTED
+  OFFLINE
+}
+
+enum PlanType {
+  basic
+  premium
+}
+
+model Institute {
+  id         String                 @id @default(uuid())
+  name       String
+  code       String                 @unique
+  planType   PlanType               @default(basic)
+  isActive   Boolean                @default(true)
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  users      User[]
+  flags      InstituteFeatureFlag[]
+  students   Student[]
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         Role
+  instituteId  String?
+  institute    Institute? @relation(fields: [instituteId], references: [id], onDelete: SetNull)
+  updatedFlags InstituteFeatureFlag[] @relation("FlagUpdatedBy")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model InstituteFeatureFlag {
+  id          String    @id @default(uuid())
+  instituteId String
+  institute   Institute @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  flagKey     String
+  enabled     Boolean
+  updatedById String?
+  updatedBy   User?     @relation("FlagUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([instituteId, flagKey])
+}
+
+model Student {
+  id             String           @id @default(uuid())
+  instituteId    String
+  institute      Institute        @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  studentCode    String
+  name           String
+  track          StudentTrack
+  completionRate Int              @default(0)
+  isActive       Boolean          @default(true)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  focusLogs      StudentFocusLog[]
+
+  @@unique([instituteId, studentCode])
+}
+
+model StudentFocusLog {
+  id         String           @id @default(uuid())
+  studentId  String
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  focusScore Int
+  status     MonitoringStatus
+  attended   Boolean          @default(false)
+  recordedAt DateTime         @default(now())
+
+  @@index([recordedAt])
+  @@index([studentId, recordedAt])
+}
